@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #222;
+      color: white;
+    }
+
+    h1 {
+      margin: 20px 0;
+    }
+
+    .mode-select button {
+      margin: 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #0d6efd;
+      border: none;
+      color: white;
+      border-radius: 5px;
+    }
+
+    .mode-select button:hover {
+      background: #0a58ca;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 5px;
+      justify-content: center;
+      margin: 20px auto;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      font-size: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #444;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .cell.taken {
+      cursor: not-allowed;
+    }
+
+    #status {
+      margin-top: 15px;
+      font-size: 18px;
+    }
+
+    button.restart {
+      background: #198754;
+      margin-top: 20px;
+    }
+
+    button.restart:hover {
+      background: #146c43;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tic-Tac-Toe</h1>
+
+  <div class="mode-select">
+    <button onclick="setMode('pvp')">Player vs Player</button>
+    <button onclick="setMode('cpu')">Player vs Computer</button>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <p id="status"></p>
+  <button class="restart" onclick="resetGame()">Restart</button>
+
+  <script>
+    const boardElement = document.getElementById("board");
+    const statusElement = document.getElementById("status");
+
+    let board = Array(9).fill(null);
+    let currentPlayer = "X";
+    let gameOver = false;
+    let mode = "pvp"; // default mode
+
+    function createBoard() {
+      boardElement.innerHTML = "";
+      board.forEach((cell, index) => {
+        const cellElement = document.createElement("div");
+        cellElement.classList.add("cell");
+        cellElement.addEventListener("click", () => handleClick(index));
+        boardElement.appendChild(cellElement);
+      });
+      statusElement.textContent = `Player ${currentPlayer}'s turn`;
+    }
+
+    function setMode(selectedMode) {
+      mode = selectedMode;
+      resetGame();
+    }
+
+    function handleClick(index) {
+      if (gameOver || board[index]) return;
+
+      board[index] = currentPlayer;
+      renderBoard();
+
+      if (checkWinner()) {
+        statusElement.textContent = `Player ${currentPlayer} wins! 🎉`;
+        gameOver = true;
+        return;
+      }
+
+      if (board.every(cell => cell)) {
+        statusElement.textContent = "It's a draw! 🤝";
+        gameOver = true;
+        return;
+      }
+
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+      statusElement.textContent = `Player ${currentPlayer}'s turn`;
+
+      if (mode === "cpu" && currentPlayer === "O") {
+        setTimeout(cpuMove, 500);
+      }
+    }
+
+    function cpuMove() {
+      const available = board.map((val, idx) => (val ? null : idx)).filter(v => v !== null);
+      const choice = available[Math.floor(Math.random() * available.length)];
+      handleClick(choice);
+    }
+
+    function checkWinner() {
+      const winPatterns = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8], 
+        [0,4,8],[2,4,6]          
+      ];
+
+      return winPatterns.some(pattern => {
+        const [a, b, c] = pattern;
+        return board[a] && board[a] === board[b] && board[a] === board[c];
+      });
+    }
+
+    function renderBoard() {
+      const cells = document.querySelectorAll(".cell");
+      board.forEach((val, idx) => {
+        cells[idx].textContent = val;
+        if (val) cells[idx].classList.add("taken");
+      });
+    }
+
+    function resetGame() {
+      board = Array(9).fill(null);
+      currentPlayer = "X";
+      gameOver = false;
+      createBoard();
+    }
+
+    createBoard();
+  </script>
+</body>
+</html>
